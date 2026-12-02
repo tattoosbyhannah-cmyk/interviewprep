@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI/ML Interview Trainer</title>
+<meta name="description" content="Multiple-choice practice for AI and ML engineering interviews: fundamentals, LLMs, MLOps, Python, APIs, cloud, SQL and scenarios.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6B6B'/%3E%3Crect x='6' y='13' width='4' height='6' rx='1' fill='%23fff'/%3E%3Crect x='12' y='13' width='4' height='6' rx='1' fill='%23fff'/%3E%3Crect x='18' y='13' width='4' height='6' rx='1' fill='%23fff' opacity='.55'/%3E%3Crect x='24' y='13' width='2' height='6' rx='1' fill='%23fff' opacity='.3'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #EDF1F2;
+  --surface: #FFFFFF;
+  --ink: #17222A;
+  --muted: #56646C;
+  --line: #CBD5D8;
+  --accent: #0F6B6B;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEBEA;
+  --good: #1D7748;
+  --good-soft: #E1F2E8;
+  --bad: #B3353B;
+  --bad-soft: #F8E3E3;
+  --pending: #D5DEE0;
+  --code-bg: #F3F5F4;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F171B; --surface: #172227; --ink: #E3EAEC; --muted: #98A7AE; --line: #2C3B42;
+    --accent: #52B5AF; --accent-ink: #0B1A1A; --accent-soft: #173A3A;
+    --good: #4FC48C; --good-soft: #15342A; --bad: #F2777D; --bad-soft: #3D1E21;
+    --pending: #2A3A41; --code-bg: #11191D; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F171B; --surface: #172227; --ink: #E3EAEC; --muted: #98A7AE; --line: #2C3B42;
+  --accent: #52B5AF; --accent-ink: #0B1A1A; --accent-soft: #173A3A;
+  --good: #4FC48C; --good-soft: #15342A; --bad: #F2777D; --bad-soft: #3D1E21;
+  --pending: #2A3A41; --code-bg: #11191D; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 64px; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 8px; }
+.brand { font-weight: 650; font-size: 15px; color: var(--muted); text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.brand:hover { color: var(--ink); }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.ghost:hover { color: var(--ink); border-color: var(--muted); }
+
+/* run strip: the one bold element */
+.strip { display: flex; gap: 3px; height: 12px; margin: 6px 0 0; }
+.strip i { flex: 1 1 0; min-width: 2px; border-radius: 3px; background: var(--pending); transition: background-color .25s ease, transform .25s ease; }
+.strip i.now { background: var(--ink); transform: scaleY(1.45); }
+.strip i.right { background: var(--good); }
+.strip i.wrong { background: var(--bad); }
+.strip i.done { background: var(--muted); }
+.strip.big { height: 18px; margin: 18px 0 8px; }
+
+/* home */
+h1 { font: 600 clamp(34px, 6vw, 50px)/1.05 var(--serif); letter-spacing: -0.01em; margin: 28px 0 10px; }
+.lede { font-size: 18px; color: var(--muted); margin: 0 0 8px; max-width: 60ch; }
+.demo { margin: 22px 0 6px; }
+.demo .strip { height: 16px; }
+.demo p { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-top: 22px; }
+.panel h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+.panel .hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+@media (max-width: 620px) { .topics { grid-template-columns: 1fr; } }
+.topic { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.topic input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.topic .name { font-size: 15px; }
+.topic .meta { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+.meter { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--pending); overflow: hidden; margin-top: -2px; }
+.meter b { display: block; height: 100%; background: var(--good); }
+.choices { display: grid; gap: 8px; }
+.choice { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.choice input { margin: 3px 0 0; width: 17px; height: 17px; accent-color: var(--accent); }
+.choice strong { display: block; font-weight: 600; }
+.choice span { display: block; font-size: 14px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg span { display: block; padding: 8px 16px; font-size: 15px; border-right: 1px solid var(--line); }
+.seg label:last-child span { border-right: 0; }
+.seg input:checked + span { background: var(--accent); color: var(--accent-ink); }
+.seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -3px; }
+.start { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 600; font-size: 16px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.note { font-size: 14px; color: var(--muted); }
+.foot { margin-top: 26px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.linklike { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; }
+.linklike:hover { color: var(--ink); }
+
+/* quiz */
+.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.qhead .count { font-variant-numeric: tabular-nums; }
+.where { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; margin: 26px 0 8px; font-size: 14px; }
+.where .sec { color: var(--accent); font-weight: 600; }
+.where .ref { color: var(--muted); }
+.question { font: 400 clamp(22px, 3.4vw, 27px)/1.38 var(--serif); margin: 0 0 18px; max-width: 34em; }
+pre.code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14px/1.55 var(--mono); margin: 0 0 18px; tab-size: 4; }
+.options { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opt { width: 100%; display: grid; grid-template-columns: 30px 1fr 22px; gap: 12px; align-items: start; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; cursor: pointer; font-size: 16px; line-height: 1.45; }
+.opt:hover:not(:disabled) { border-color: var(--muted); }
+.opt .key { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--muted); }
+.opt .mark { font-weight: 700; text-align: right; }
+.opt.chosen { border-color: var(--accent); background: var(--accent-soft); }
+.opt.chosen .key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.right .key { background: var(--good); border-color: var(--good); color: #fff; }
+.opt.right .mark { color: var(--good); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .key { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt.wrong .mark { color: var(--bad); }
+.opt:disabled { cursor: default; color: var(--ink); }
+.opt.faded { opacity: .6; }
+.feedback { margin-top: 18px; border-left: 4px solid var(--line); padding: 12px 16px; background: var(--surface); border-radius: 0 12px 12px 0; }
+.feedback.ok { border-left-color: var(--good); }
+.feedback.no { border-left-color: var(--bad); }
+.feedback .verdict { font-weight: 700; margin: 0 0 4px; }
+.feedback.ok .verdict { color: var(--good); }
+.feedback.no .verdict { color: var(--bad); }
+.feedback p { margin: 0; max-width: 64ch; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.keys { font-size: 13px; color: var(--muted); }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; background: var(--surface); }
+@media (max-width: 620px) { .keys { display: none; } }
+
+/* results */
+.score { font: 600 clamp(56px, 12vw, 88px)/1 var(--serif); margin: 26px 0 0; font-variant-numeric: tabular-nums; }
+.score small { font-size: .38em; color: var(--muted); font-weight: 400; margin-left: 10px; }
+.breakdown { list-style: none; margin: 0; padding: 0; }
+.breakdown li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.breakdown .meter { grid-column: 1 / 3; margin: 0; }
+.missed { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.missed li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+.missed .mq { font: 18px/1.4 var(--serif); margin: 4px 0 8px; }
+.missed dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 15px; }
+.missed dt { color: var(--muted); }
+.missed dd { margin: 0; }
+.missed .yours { color: var(--bad); }
+.missed .correct { color: var(--good); font-weight: 600; }
+.missed .why { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
+.missed pre.code { font-size: 13px; margin: 6px 0 10px; }
+.empty { color: var(--muted); }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="homeLink" type="button">AI/ML Interview Trainer</button>
+    <button class="ghost" id="themeBtn" type="button" aria-label="Switch color theme">Dark</button>
+  </header>
+
+  <!-- HOME -->
+  <main id="home">
+    <h1>Drill the questions you will actually be asked.</h1>
+    <p class="lede" id="lede">Multiple-choice practice drawn from the AI/ML interview study guide. Pick topics, answer, and read why each answer is right.</p>
+    <div class="demo" aria-hidden="true">
+      <div class="strip" id="demoStrip"></div>
+      <p>Each session fills a strip like this: green for right, red for wrong.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="topicsTitle">
+      <h2 id="topicsTitle">Topics</h2>
+      <p class="hint">The bar under each topic shows how often you have answered its questions correctly.</p>
+      <div class="row-actions">
+        <button class="ghost" type="button" id="allBtn">Select all</button>
+        <button class="ghost" type="button" id="noneBtn">Clear</button>
+      </div>
+      <ul class="topics" id="topics"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="modeTitle">
+      <h2 id="modeTitle">How to practice</h2>
+      <p class="hint">You can switch any time; your progress is saved in this browser.</p>
+      <div class="choices" role="radiogroup" aria-labelledby="modeTitle">
+        <label class="choice"><input type="radio" name="mode" value="practice" checked><div><strong>Practice</strong><span>See the answer and explanation after each question.</span></div></label>
+        <label class="choice"><input type="radio" name="mode" value="exam"><div><strong>Exam</strong><span>Answer everything first, then review your results.</span></div></label>
+        <label class="choice"><input type="radio" name="mode" value="weak" id="weakRadio"><div><strong>Weak spots</strong><span id="weakDesc">Questions you have missed before, in the topics you picked.</span></div></label>
+      </div>
+      <h2 style="margin-top:20px" id="lenTitle">Questions per session</h2>
+      <div class="seg" role="radiogroup" aria-labelledby="lenTitle" id="lenSeg">
+        <label><input type="radio" name="len" value="10"><span>10</span></label>
+        <label><input type="radio" name="len" value="20" checked><span>20</span></label>
+        <label><input type="radio" name="len" value="40"><span>40</span></label>
+        <label><input type="radio" name="len" value="all"><span>All</span></label>
+      </div>
+    </section>
+
+    <div class="start">
+      <button class="btn" id="startBtn" type="button">Start</button>
+      <span class="note" id="startNote"></span>
+    </div>
+
+    <div class="foot">
+      <span id="overall"></span>
+      <button class="linklike" id="resetBtn" type="button">Reset saved progress</button>
+    </div>
+  </main>
+
+  <!-- QUIZ -->
+  <main id="quiz" class="hidden" aria-live="off">
+    <div class="qhead">
+      <span class="count" id="qCount"></span>
+      <button class="linklike" id="quitBtn" type="button">End session</button>
+    </div>
+    <div class="strip" id="qStrip" aria-hidden="true"></div>
+    <div class="where"><span class="sec" id="qSec"></span><span class="ref" id="qRef"></span></div>
+    <p class="question" id="qText"></p>
+    <pre class="code hidden" id="qCode"></pre>
+    <ul class="options" id="qOpts" aria-label="Answer options"></ul>
+    <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <span class="keys">Keys: <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to choose, <kbd>Enter</kbd> to continue</span>
+      <button class="btn" id="nextBtn" type="button" disabled>Next question</button>
+    </div>
+  </main>
+
+  <!-- RESULTS -->
+  <main id="results" class="hidden">
+    <p class="score" id="rScore"></p>
+    <div class="strip big" id="rStrip" aria-hidden="true"></div>
+    <p class="note" id="rNote"></p>
+    <div class="start">
+      <button class="btn" id="retryBtn" type="button">Retry the ones I missed</button>
+      <button class="btn secondary" id="againBtn" type="button">Set up a new session</button>
+    </div>
+    <section class="panel" aria-labelledby="bdTitle">
+      <h2 id="bdTitle">By topic</h2>
+      <ul class="breakdown" id="rBreak"></ul>
+    </section>
+    <section class="panel" aria-labelledby="missTitle">
+      <h2 id="missTitle">Review</h2>
+      <p class="hint" id="missHint"></p>
+      <ul class="missed" id="rMissed"></ul>
+    </section>
+  </main>
+</div>
+
+<script src="questions.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SECTIONS = window.TRAINER_SECTIONS || [];
+  var BANK = window.QUESTION_BANK || [];
+  var STORE_KEY = "aimlTrainer.v1";
+  var LETTERS = ["A", "B", "C", "D"];
+  var byId = {};
+  BANK.forEach(function (q) { byId[q.id] = q; });
+  var sectionName = {};
+  SECTIONS.forEach(function (s) { sectionName[s.key] = s.name; });
+
+  // ---------- storage (best effort) ----------
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  var state = load();
+  state.stats = state.stats || {};
+  state.prefs = state.prefs || {};
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function show(id) {
+    ["home", "quiz", "results"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
+    window.scrollTo(0, 0);
+  }
+  function refLabel(q) { return q.ref.indexOf("Section") === 0 ? "In-depth guide, " + q.ref.toLowerCase() : "In-depth guide " + q.ref; }
+
+  // ---------- theme ----------
+  function applyTheme() {
+    var root = document.documentElement;
+    if (state.theme) root.setAttribute("data-theme", state.theme); else root.removeAttribute("data-theme");
+    var dark = state.theme ? state.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    $("themeBtn").textContent = dark ? "Light" : "Dark";
+  }
+  $("themeBtn").addEventListener("click", function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!state.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    state.theme = dark ? "light" : "dark"; save(); applyTheme();
+  });
+
+  // ---------- home ----------
+  function sectionStats(key) {
+    var seen = 0, right = 0, total = 0;
+    BANK.forEach(function (q) {
+      if (q.s !== key) return;
+      total++;
+      var st = state.stats[q.id];
+      if (st) { seen += st.seen; right += st.right; }
+    });
+    return { total: total, seen: seen, right: right };
+  }
+  function weakIds(keys) {
+    return BANK.filter(function (q) {
+      var st = state.stats[q.id];
+      return keys.indexOf(q.s) !== -1 && st && (st.lastWrong || st.right / st.seen < 0.6);
+    }).map(function (q) { return q.id; });
+  }
+  function selectedKeys() {
+    return Array.prototype.map.call(document.querySelectorAll('#topics input:checked'), function (i) { return i.value; });
+  }
+  function currentMode() { return document.querySelector('input[name="mode"]:checked').value; }
+  function currentLen() { return document.querySelector('input[name="len"]:checked').value; }
+
+  function renderHome() {
+    $("lede").textContent = BANK.length + " multiple-choice questions drawn from the AI/ML interview study guide. Pick topics, answer, and read why each answer is right.";
+    var demo = $("demoStrip"); demo.innerHTML = "";
+    ["right", "right", "wrong", "right", "right", "right", "wrong", "right", "now", "", "", "", "", "", "", "", "", "", "", ""].forEach(function (c) { demo.appendChild(el("i", c)); });
+
+    var saved = state.prefs.sections;
+    var list = $("topics"); list.innerHTML = "";
+    SECTIONS.forEach(function (s) {
+      var st = sectionStats(s.key);
+      if (!st.total) return;
+      var li = el("li");
+      var lab = el("label", "topic");
+      var box = el("input"); box.type = "checkbox"; box.value = s.key;
+      box.checked = saved ? saved.indexOf(s.key) !== -1 : true;
+      var name = el("span", "name", s.name);
+      var meta = el("span", "meta", st.seen ? (st.right + " of " + st.seen + " right") : (st.total + " questions"));
+      var meter = el("span", "meter"); var fill = el("b");
+      fill.style.width = st.seen ? Math.round(100 * st.right / st.seen) + "%" : "0%";
+      meter.appendChild(fill);
+      lab.appendChild(box); lab.appendChild(name); lab.appendChild(meta); lab.appendChild(meter);
+      li.appendChild(lab); list.appendChild(li);
+    });
+    if (state.prefs.mode) { var m = document.querySelector('input[name="mode"][value="' + state.prefs.mode + '"]'); if (m) m.checked = true; }
+    if (state.prefs.len) { var l = document.querySelector('input[name="len"][value="' + state.prefs.len + '"]'); if (l) l.checked = true; }
+
+    var seenQ = 0, seenTotal = 0, rightTotal = 0;
+    Object.keys(state.stats).forEach(function (id) {
+      if (!byId[id]) return; var st = state.stats[id];
+      seenQ++; seenTotal += st.seen; rightTotal += st.right;
+    });
+    $("overall").textContent = seenQ
+      ? "You have tried " + seenQ + " of " + BANK.length + " questions and answered " + Math.round(100 * rightTotal / seenTotal) + "% correctly."
+      : "No answers saved yet.";
+    $("resetBtn").classList.toggle("hidden", !seenQ);
+    updateStartNote();
+  }
+
+  function updateStartNote() {
+    var keys = selectedKeys(), mode = currentMode();
+    var pool = mode === "weak" ? weakIds(keys).length : BANK.filter(function (q) { return keys.indexOf(q.s) !== -1; }).length;
+    var weakCount = weakIds(keys).length;
+    $("weakRadio").disabled = weakCount === 0;
+    $("weakDesc").textContent = weakCount
+      ? weakCount + " question" + (weakCount === 1 ? "" : "s") + " you have missed or answer correctly less than 60% of the time, in the topics you picked."
+      : "Questions you miss will collect here once you have practiced.";
+    if (mode === "weak" && weakCount === 0) { document.querySelector('input[name="mode"][value="practice"]').checked = true; return updateStartNote(); }
+    var len = currentLen(), n = len === "all" ? pool : Math.min(pool, Number(len));
+    var btn = $("startBtn");
+    btn.disabled = n === 0;
+    btn.textContent = n ? "Start " + n + " question" + (n === 1 ? "" : "s") : "Start";
+    $("startNote").textContent = keys.length === 0 ? "Pick at least one topic." : (pool < Number(len) ? "Only " + pool + " available for this choice." : "");
+  }
+
+  $("topics").addEventListener("change", updateStartNote);
+  document.querySelectorAll('input[name="mode"], input[name="len"]').forEach(function (i) { i.addEventListener("change", updateStartNote); });
+  $("allBtn").addEventListener("click", function () { document.querySelectorAll("#topics input").forEach(function (i) { i.checked = true; }); updateStartNote(); });
+  $("noneBtn").addEventListener("click", function () { document.querySelectorAll("#topics input").forEach(function (i) { i.checked = false; }); updateStartNote(); });
+  $("resetBtn").addEventListener("click", function () {
+    if (!window.confirm("Clear your saved answers and topic scores in this browser?")) return;
+    state.stats = {}; save(); renderHome();
+  });
+  $("homeLink").addEventListener("click", function () { if (!session || session.done || window.confirm("Leave this session? Answers so far are already saved.")) { session = null; renderHome(); show("home"); } });
+
+  // ---------- session ----------
+  var session = null;
+
+  function startSession(ids, mode) {
+    session = {
+      mode: mode === "exam" ? "exam" : "practice",
+      items: ids.map(function (id) { return { q: byId[id], order: shuffle([0, 1, 2, 3]), picked: null }; }),
+      i: 0, done: false
+    };
+    show("quiz"); renderQuestion();
+  }
+
+  $("startBtn").addEventListener("click", function () {
+    var keys = selectedKeys(), mode = currentMode(), len = currentLen();
+    state.prefs = { sections: keys, mode: mode, len: len }; save();
+    var ids;
+    if (mode === "weak") {
+      ids = weakIds(keys);
+      ids.sort(function (a, b) {
+        var sa = state.stats[a], sb = state.stats[b];
+        return (sa.right / sa.seen) - (sb.right / sb.seen) || Math.random() - 0.5;
+      });
+    } else {
+      ids = shuffle(BANK.filter(function (q) { return keys.indexOf(q.s) !== -1; }).map(function (q) { return q.id; }));
+    }
+    if (len !== "all") ids = ids.slice(0, Number(len));
+    startSession(shuffle(ids), mode);
+  });
+
+  function drawStrip(container) {
+    container.innerHTML = "";
+    session.items.forEach(function (it, idx) {
+      var cls = "";
+      if (it.picked !== null) cls = session.mode === "exam" && !session.done ? "done" : (it.order[it.picked] === 0 ? "right" : "wrong");
+      if (!session.done && idx === session.i) cls = it.picked !== null && session.mode === "practice" ? cls : "now";
+      container.appendChild(el("i", cls));
+    });
+  }
+
+  function renderQuestion() {
+    var it = session.items[session.i], q = it.q, total = session.items.length;
+    $("qCount").textContent = "Question " + (session.i + 1) + " of " + total;
+    drawStrip($("qStrip"));
+    $("qSec").textContent = sectionName[q.s] || q.s;
+    $("qRef").textContent = refLabel(q);
+    $("qText").textContent = q.q;
+    var code = $("qCode");
+    if (q.code) { code.textContent = q.code; code.classList.remove("hidden"); } else { code.classList.add("hidden"); }
+    var list = $("qOpts"); list.innerHTML = "";
+    it.order.forEach(function (optIndex, pos) {
+      var li = el("li");
+      var b = el("button", "opt"); b.type = "button"; b.dataset.pos = pos;
+      b.appendChild(el("span", "key", LETTERS[pos]));
+      b.appendChild(el("span", "txt", q.o[optIndex]));
+      b.appendChild(el("span", "mark", ""));
+      b.setAttribute("aria-label", "Option " + LETTERS[pos] + ": " + q.o[optIndex]);
+      b.addEventListener("click", function () { choose(pos); });
+      li.appendChild(b); list.appendChild(li);
+    });
+    var fb = $("feedback"); fb.className = "feedback hidden"; fb.innerHTML = "";
+    var next = $("nextBtn");
+    next.textContent = session.i === total - 1 ? (session.mode === "exam" ? "Finish and see results" : "See results") : "Next question";
+    next.disabled = true;
+    if (it.picked !== null) {
+      if (session.mode === "practice") reveal(); else markChosen();
+    }
+    var first = list.querySelector(".opt"); if (first && it.picked === null) first.focus({ preventScroll: true });
+  }
+
+  function markChosen() {
+    var it = session.items[session.i];
+    document.querySelectorAll("#qOpts .opt").forEach(function (b) {
+      var on = Number(b.dataset.pos) === it.picked;
+      b.classList.toggle("chosen", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("nextBtn").disabled = it.picked === null;
+  }
+
+  function record(it) {
+    var st = state.stats[it.q.id] || { seen: 0, right: 0, lastWrong: false };
+    var ok = it.order[it.picked] === 0;
+    st.seen++; if (ok) st.right++; st.lastWrong = !ok;
+    state.stats[it.q.id] = st; save();
+  }
+
+  function choose(pos) {
+    var it = session.items[session.i];
+    if (session.mode === "practice") {
+      if (it.picked !== null) return;
+      it.picked = pos; record(it); reveal(); drawStrip($("qStrip"));
+      $("nextBtn").focus({ preventScroll: true });
+    } else {
+      it.picked = pos; markChosen(); drawStrip($("qStrip"));
+    }
+  }
+
+  function reveal() {
+    var it = session.items[session.i], q = it.q, ok = it.order[it.picked] === 0;
+    document.querySelectorAll("#qOpts .opt").forEach(function (b) {
+      var pos = Number(b.dataset.pos), isRight = it.order[pos] === 0;
+      b.disabled = true;
+      if (isRight) { b.classList.add("right"); b.querySelector(".mark").textContent = "✓"; }
+      else if (pos === it.picked) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+      else b.classList.add("faded");
+    });
+    var fb = $("feedback");
+    fb.className = "feedback " + (ok ? "ok" : "no");
+    fb.innerHTML = "";
+    fb.appendChild(el("p", "verdict", ok ? "Correct." : "Not quite. The answer is " + LETTERS[it.order.indexOf(0)] + "."));
+    fb.appendChild(el("p", null, q.e));
+    $("nextBtn").disabled = false;
+  }
+
+  function nextQuestion() {
+    if ($("nextBtn").disabled) return;
+    if (session.i < session.items.length - 1) { session.i++; renderQuestion(); window.scrollTo(0, 0); }
+    else finish();
+  }
+  $("nextBtn").addEventListener("click", nextQuestion);
+  $("quitBtn").addEventListener("click", function () {
+    var answered = session.items.filter(function (it) { return it.picked !== null; }).length;
+    if (!answered) { session = null; renderHome(); show("home"); return; }
+    finish();
+  });
+
+  function finish() {
+    if (session.mode === "exam") session.items.forEach(function (it) { if (it.picked !== null) record(it); });
+    session.items = session.items.filter(function (it) { return it.picked !== null; });
+    session.done = true;
+    var total = session.items.length;
+    var right = session.items.filter(function (it) { return it.order[it.picked] === 0; }).length;
+    var missed = session.items.filter(function (it) { return it.order[it.picked] !== 0; });
+    var pct = total ? Math.round(100 * right / total) : 0;
+    $("rScore").textContent = right + " of " + total;
+    var small = el("small", null, pct + "%"); $("rScore").appendChild(small);
+    drawStrip($("rStrip"));
+    $("rNote").textContent = missed.length === 0 ? "Every answer correct. Try exam mode or a longer session next."
+      : missed.length + " to review below. Each one shows where it is covered in the in-depth guide.";
+    $("retryBtn").classList.toggle("hidden", missed.length === 0);
+
+    var bd = $("rBreak"); bd.innerHTML = "";
+    var groups = {};
+    session.items.forEach(function (it) {
+      var g = groups[it.q.s] || (groups[it.q.s] = { n: 0, r: 0 });
+      g.n++; if (it.order[it.picked] === 0) g.r++;
+    });
+    SECTIONS.forEach(function (s) {
+      var g = groups[s.key]; if (!g) return;
+      var li = el("li");
+      li.appendChild(el("span", null, s.name));
+      li.appendChild(el("span", "note", g.r + " of " + g.n));
+      var m = el("span", "meter"); var f = el("b"); f.style.width = Math.round(100 * g.r / g.n) + "%"; m.appendChild(f);
+      li.appendChild(m); bd.appendChild(li);
+    });
+
+    var ml = $("rMissed"); ml.innerHTML = "";
+    $("missHint").textContent = missed.length ? "Questions you got wrong, with the right answer and why." : "Nothing to review this time.";
+    missed.forEach(function (it) {
+      var q = it.q, li = el("li");
+      var where = el("div", "where"); where.style.margin = "0";
+      where.appendChild(el("span", "sec", sectionName[q.s])); where.appendChild(el("span", "ref", refLabel(q)));
+      li.appendChild(where);
+      li.appendChild(el("p", "mq", q.q));
+      if (q.code) { var pre = el("pre", "code"); pre.textContent = q.code; li.appendChild(pre); }
+      var dl = el("dl");
+      dl.appendChild(el("dt", null, "Your answer")); dl.appendChild(el("dd", "yours", q.o[it.order[it.picked]]));
+      dl.appendChild(el("dt", null, "Correct")); dl.appendChild(el("dd", "correct", q.o[0]));
+      li.appendChild(dl);
+      li.appendChild(el("p", "why", q.e));
+      ml.appendChild(li);
+    });
+    session.missedIds = missed.map(function (it) { return it.q.id; });
+    show("results");
+  }
+
+  $("retryBtn").addEventListener("click", function () { startSession(shuffle(session.missedIds), session.mode); });
+  $("againBtn").addEventListener("click", function () { session = null; renderHome(); show("home"); });
+
+  // ---------- keyboard ----------
+  document.addEventListener("keydown", function (e) {
+    if ($("quiz").classList.contains("hidden") || e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toUpperCase(), pos = "1234".indexOf(k);
+    if (pos === -1) pos = "ABCD".indexOf(k);
+    if (pos !== -1 && k.length === 1) { e.preventDefault(); var b = document.querySelectorAll("#qOpts .opt")[pos]; if (b && !b.disabled) choose(pos); return; }
+    if (e.key === "Enter" && !$("nextBtn").disabled) {
+      var t = document.activeElement;
+      if (t && t.classList && t.classList.contains("opt") && session.mode === "exam" && Number(t.dataset.pos) !== session.items[session.i].picked) { e.preventDefault(); choose(Number(t.dataset.pos)); return; }
+      if (t && t.classList && t.classList.contains("opt") && !t.disabled) return;
+      e.preventDefault(); nextQuestion();
+    }
+  });
+
+  if (!BANK.length) {
+    $("lede").textContent = "The question bank (questions.js) did not load. Keep index.html and questions.js in the same folder.";
+    $("startBtn").disabled = true;
+  }
+  applyTheme();
+  renderHome();
+})();
+</script>
+</body>
+</html>
