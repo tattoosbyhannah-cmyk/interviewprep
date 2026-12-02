@@ -132,7 +132,15 @@ pre.code { background: var(--code-bg); border: 1px solid var(--line); border-rad
 .opt.wrong .key { background: var(--bad); border-color: var(--bad); color: #fff; }
 .opt.wrong .mark { color: var(--bad); }
 .opt:disabled { cursor: default; color: var(--ink); }
-.opt.faded { opacity: .6; }
+.opt.faded { opacity: .72; }
+.reason { margin: 6px 6px 2px 56px; font-size: 15px; line-height: 1.5; color: var(--muted); max-width: 62ch; }
+.reason b { font-weight: 650; }
+.reason.is-right b { color: var(--good); }
+.reason.is-wrong b { color: var(--bad); }
+.reason.is-picked { color: var(--ink); }
+@media (max-width: 620px) { .reason { margin-left: 8px; } }
+.feedback .key-point { margin-top: 6px; }
+.feedback .key-point b { font-weight: 650; }
 .feedback { margin-top: 18px; border-left: 4px solid var(--line); padding: 12px 16px; background: var(--surface); border-radius: 0 12px 12px 0; }
 .feedback.ok { border-left-color: var(--good); }
 .feedback.no { border-left-color: var(--bad); }
@@ -160,6 +168,14 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .missed .yours { color: var(--bad); }
 .missed .correct { color: var(--good); font-weight: 600; }
 .missed .why { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
+.missed dd small { display: block; color: var(--muted); font-weight: 400; font-size: 14px; margin: 2px 0 6px; line-height: 1.5; }
+.missed details { margin-top: 10px; font-size: 15px; }
+.missed summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.missed .others { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.missed .others li { border: 0; padding: 0; margin: 0 0 6px; background: none; }
+.missed .others b { color: var(--ink); font-weight: 600; }
+details.got-right { margin-top: 16px; }
+details.got-right > summary { cursor: pointer; font-weight: 650; color: var(--accent); margin-bottom: 12px; }
 .missed pre.code { font-size: 13px; margin: 6px 0 10px; }
 .empty { color: var(--muted); }
 .hidden { display: none !important; }
@@ -252,7 +268,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
       <ul class="breakdown" id="rBreak"></ul>
     </section>
     <section class="panel" aria-labelledby="missTitle">
-      <h2 id="missTitle">Review</h2>
+      <h2 id="missTitle">Review and explanations</h2>
       <p class="hint" id="missHint"></p>
       <ul class="missed" id="rMissed"></ul>
     </section>
@@ -302,6 +318,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
     ["home", "quiz", "results"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
     window.scrollTo(0, 0);
   }
+  function whyFor(q, optIndex) { return (q.w && q.w[optIndex]) || (optIndex === 0 ? q.e : "This option does not match the correct answer."); }
   function refLabel(q) { return q.ref.indexOf("Section") === 0 ? "In-depth guide, " + q.ref.toLowerCase() : "In-depth guide " + q.ref; }
 
   // ---------- theme ----------
@@ -460,7 +477,9 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
       b.appendChild(el("span", "mark", ""));
       b.setAttribute("aria-label", "Option " + LETTERS[pos] + ": " + q.o[optIndex]);
       b.addEventListener("click", function () { choose(pos); });
-      li.appendChild(b); list.appendChild(li);
+      li.appendChild(b);
+      var reason = el("p", "reason hidden"); reason.id = "reason-" + pos;
+      li.appendChild(reason); list.appendChild(li);
     });
     var fb = $("feedback"); fb.className = "feedback hidden"; fb.innerHTML = "";
     var next = $("nextBtn");
@@ -508,12 +527,24 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
       if (isRight) { b.classList.add("right"); b.querySelector(".mark").textContent = "✓"; }
       else if (pos === it.picked) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
       else b.classList.add("faded");
+      var r = $("reason-" + pos), optIndex = it.order[pos];
+      r.innerHTML = "";
+      r.className = "reason " + (isRight ? "is-right" : "is-wrong") + (pos === it.picked ? " is-picked" : "");
+      var label = isRight ? (pos === it.picked ? "Why your answer is right: " : "Why this is the right answer: ")
+                          : (pos === it.picked ? "Why your answer is wrong: " : "Why this is wrong: ");
+      r.appendChild(el("b", null, label));
+      r.appendChild(document.createTextNode(whyFor(q, optIndex)));
+      b.setAttribute("aria-describedby", r.id);
     });
     var fb = $("feedback");
+    var rightPos = it.order.indexOf(0);
     fb.className = "feedback " + (ok ? "ok" : "no");
     fb.innerHTML = "";
-    fb.appendChild(el("p", "verdict", ok ? "Correct." : "Not quite. The answer is " + LETTERS[it.order.indexOf(0)] + "."));
-    fb.appendChild(el("p", null, q.e));
+    fb.appendChild(el("p", "verdict", ok ? "Correct: " + LETTERS[rightPos] + " is right." : "Not quite. You chose " + LETTERS[it.picked] + "; the answer is " + LETTERS[rightPos] + "."));
+    fb.appendChild(el("p", null, ok ? "The explanation under each option shows why it is right or wrong."
+      : "Read the red note under your answer for why it is wrong, and the green note under " + LETTERS[rightPos] + " for why it is right."));
+    var kp = el("p", "key-point"); kp.appendChild(el("b", null, "Key point: ")); kp.appendChild(document.createTextNode(q.e));
+    fb.appendChild(kp);
     $("nextBtn").disabled = false;
   }
 
@@ -528,6 +559,36 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
     if (!answered) { session = null; renderHome(); show("home"); return; }
     finish();
   });
+
+  function reviewItem(it) {
+    var q = it.q, li = el("li"), pickedIndex = it.order[it.picked], ok = pickedIndex === 0;
+    var where = el("div", "where"); where.style.margin = "0";
+    where.appendChild(el("span", "sec", sectionName[q.s])); where.appendChild(el("span", "ref", refLabel(q)));
+    li.appendChild(where);
+    li.appendChild(el("p", "mq", q.q));
+    if (q.code) { var pre = el("pre", "code"); pre.textContent = q.code; li.appendChild(pre); }
+    var dl = el("dl"), dd;
+    if (!ok) {
+      dl.appendChild(el("dt", null, "Your answer"));
+      dd = el("dd", "yours", q.o[pickedIndex]); dd.appendChild(el("small", null, "Why it is wrong: " + whyFor(q, pickedIndex))); dl.appendChild(dd);
+    }
+    dl.appendChild(el("dt", null, ok ? "Your answer" : "Correct"));
+    dd = el("dd", "correct", q.o[0]); dd.appendChild(el("small", null, "Why it is right: " + whyFor(q, 0))); dl.appendChild(dd);
+    li.appendChild(dl);
+    var others = [1, 2, 3].filter(function (i) { return i !== pickedIndex; });
+    var det = el("details");
+    if (!ok) det.open = true;
+    det.appendChild(el("summary", null, ok ? "Why the other options are wrong" : "Why the remaining options are wrong"));
+    var ul = el("ul", "others");
+    others.forEach(function (i) {
+      var item = el("li"); item.appendChild(el("b", null, q.o[i] + ". ")); item.appendChild(document.createTextNode(whyFor(q, i)));
+      ul.appendChild(item);
+    });
+    det.appendChild(ul); li.appendChild(det);
+    var kp = el("p", "why"); kp.appendChild(el("b", null, "Key point: ")); kp.appendChild(document.createTextNode(q.e));
+    li.appendChild(kp);
+    return li;
+  }
 
   function finish() {
     if (session.mode === "exam") session.items.forEach(function (it) { if (it.picked !== null) record(it); });
@@ -560,21 +621,21 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
     });
 
     var ml = $("rMissed"); ml.innerHTML = "";
-    $("missHint").textContent = missed.length ? "Questions you got wrong, with the right answer and why." : "Nothing to review this time.";
-    missed.forEach(function (it) {
-      var q = it.q, li = el("li");
-      var where = el("div", "where"); where.style.margin = "0";
-      where.appendChild(el("span", "sec", sectionName[q.s])); where.appendChild(el("span", "ref", refLabel(q)));
-      li.appendChild(where);
-      li.appendChild(el("p", "mq", q.q));
-      if (q.code) { var pre = el("pre", "code"); pre.textContent = q.code; li.appendChild(pre); }
-      var dl = el("dl");
-      dl.appendChild(el("dt", null, "Your answer")); dl.appendChild(el("dd", "yours", q.o[it.order[it.picked]]));
-      dl.appendChild(el("dt", null, "Correct")); dl.appendChild(el("dd", "correct", q.o[0]));
-      li.appendChild(dl);
-      li.appendChild(el("p", "why", q.e));
-      ml.appendChild(li);
-    });
+    var oldRight = document.getElementById("gotRight"); if (oldRight) oldRight.remove();
+    var gotRight = session.items.filter(function (it) { return it.order[it.picked] === 0; });
+    $("missHint").textContent = missed.length
+      ? "Questions you got wrong: why your answer is wrong, why the right answer is right, and what was wrong with the other options."
+      : "Nothing wrong this time. Open the list below to see why each of your answers was right.";
+    missed.forEach(function (it) { ml.appendChild(reviewItem(it)); });
+    if (gotRight.length) {
+      var det = el("details", "got-right"); det.id = "gotRight";
+      if (!missed.length) det.open = true;
+      det.appendChild(el("summary", null, "Questions you got right (" + gotRight.length + ")"));
+      var ul = el("ul", "missed");
+      gotRight.forEach(function (it) { ul.appendChild(reviewItem(it)); });
+      det.appendChild(ul);
+      $("rMissed").parentNode.appendChild(det);
+    }
     session.missedIds = missed.map(function (it) { return it.q.id; });
     show("results");
   }

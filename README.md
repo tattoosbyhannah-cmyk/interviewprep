@@ -1,6 +1,6 @@
 # AI/ML Interview Trainer
 
-Multiple-choice practice for AI and ML engineering interviews: 196 questions covering ML fundamentals, math and statistics, deep learning, LLM architecture, RAG, agents, MLOps, data engineering, Python, APIs, cloud deployment, SQL, scenario questions and behavioral prep. Each answer comes with an explanation and a pointer to where the topic is covered in the AI/ML Interview Study Guide (in-depth edition).
+Multiple-choice practice for AI and ML engineering interviews: 196 questions covering ML fundamentals, math and statistics, deep learning, LLM architecture, RAG, agents, MLOps, data engineering, Python, APIs, cloud deployment, SQL, scenario questions and behavioral prep. After every answer you see why the right option is right and why each wrong option is wrong, plus a pointer to where the topic is covered in the AI/ML Interview Study Guide (in-depth edition).
 
 It is a static site with no build step and no dependencies, so GitHub Pages can host it as-is.
 
@@ -8,12 +8,12 @@ It is a static site with no build step and no dependencies, so GitHub Pages can 
 
 ## Features
 
-- **Practice mode:** see the answer and explanation after each question.
+- **Practice mode:** after each question, every option shows its own explanation: why the right answer is right and why each wrong answer is wrong.
 - **Exam mode:** answer everything first, then review your results.
 - **Weak spots:** questions you have missed, or answer correctly less than 60% of the time.
 - Pick any mix of the 17 topics, and sessions of 10, 20, 40 or all questions.
 - Questions and answer options are shuffled every session.
-- A results page with a per-topic breakdown, every missed question with the right answer, and a button to retry just the ones you missed.
+- A results page with a per-topic breakdown and a full review: for each missed question, why your answer was wrong, why the right answer is right and why the other options are wrong. Questions you got right are listed with their explanations too. A button retries just the ones you missed.
 - Progress is saved in your browser (localStorage), so each topic shows how often you have answered its questions correctly. Use "Reset saved progress" on the home screen to clear it.
 - Keyboard shortcuts (1–4 or A–D to answer, Enter to continue), light and dark themes, and a layout that works on phones.
 
@@ -69,6 +69,12 @@ Open `questions.js`. Each question looks like this:
  "ref": "Q25, P27",
  "q": "A query has 4 relevant documents and 1 of them appears in the top k. What are recall@k and hit rate@k?",
  "o": ["Recall 0.25, hit rate 1", "Recall 1, hit rate 0.25", "Recall 0.25, hit rate 0.25", "Recall 1, hit rate 1"],
+ "w": [
+  "Recall@k = relevant items found in the top k / all relevant items = 1/4 = 0.25. Hit rate@k is 1 if at least one relevant item appears, and one does.",
+  "This swaps the two metrics. Recall counts the share of all 4 relevant items found (1 of 4); hit rate only asks whether any were found.",
+  "Hit rate is a yes/no measure per query: any relevant item in the top k scores 1, not 0.25.",
+  "Recall of 1 would need all 4 relevant documents in the top k. Only 1 appeared."
+ ],
  "e": "Recall@k is the share of all relevant items retrieved. Hit rate@k is 1 if any relevant item appears."
 }
 ```
@@ -78,7 +84,8 @@ Open `questions.js`. Each question looks like this:
 - `ref`: where the topic is covered in the in-depth guide.
 - `q`: the question. Add an optional `"code"` field to show a code block under it.
 - `o`: exactly four options. **Put the correct answer first**; the app shuffles the order for you.
-- `e`: the explanation shown after answering.
+- `w`: four explanations in the same order as `o`: first why the correct answer is right, then why each wrong option is wrong.
+- `e`: the key point to remember, shown after the explanations.
 
 Keep the wrong options about as long and as specific as the right one, so the answer cannot be guessed from its length.
 
